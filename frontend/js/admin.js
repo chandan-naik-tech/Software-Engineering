@@ -140,14 +140,19 @@ function renderAdminModulesManager() {
 
 async function renderAdminNotesManager() {
   const notes = await apiFetch('/api/notes');
-  const modMap = Object.fromEntries(adminModules.map((m) => [m.id, m.module_number]));
   const tbody = document.getElementById('adm-notes-table');
   tbody.innerHTML = notes.length
     ? notes
         .map(
           (n) => `
         <tr>
-          <td><span class="badge">Mod ${modMap[n.module_id] || '?'}</span></td>
+          <td>
+            <select class="select move-note-mod" data-id="${n.id}" aria-label="Module for ${escapeHtml(n.title)}" style="min-width:110px;padding:0.35rem 0.5rem;font-size:0.8rem;">
+              ${adminModules
+                .map((m) => `<option value="${m.id}" ${m.id === n.module_id ? 'selected' : ''}>Mod ${m.module_number}</option>`)
+                .join('')}
+            </select>
+          </td>
           <td>${escapeHtml(n.title)}</td>
           <td><span class="badge badge-amber">${escapeHtml(n.kind)}</span></td>
           <td style="font-family:var(--font-mono);">${n.download_count}</td>
@@ -160,6 +165,17 @@ async function renderAdminNotesManager() {
         )
         .join('')
     : `<tr><td colspan="5" style="color:var(--muted);">No notes uploaded yet.</td></tr>`;
+
+  tbody.querySelectorAll('.move-note-mod').forEach((sel) => {
+    sel.addEventListener('change', async () => {
+      await apiFetch(`/api/notes/${sel.dataset.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ module_id: parseInt(sel.value, 10) }),
+      });
+      showToast('Moved note to selected module');
+      await refreshAllAdminData();
+    });
+  });
 
   tbody.querySelectorAll('.del-note-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
