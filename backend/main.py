@@ -8,7 +8,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.config import get_settings
-from backend.db.database import init_db
+from backend.db.database import SessionLocal, init_db
+from backend.db.models import User
+from backend.db.seed import run_seed
 from backend.routes import (
     announcements,
     assistant,
@@ -30,6 +32,13 @@ FRONTEND_DIR = ROOT_DIR / "frontend"
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    db = SessionLocal()
+    try:
+        if db.query(User).count() == 0:
+            db.close()
+            run_seed()
+    finally:
+        db.close()
     yield
 
 

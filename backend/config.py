@@ -16,16 +16,19 @@ class Settings:
     APP_ENV: str = os.getenv("APP_ENV", "development")
 
     # Database: Neon PostgreSQL connection string from .env; local sqlite fallback only for dev if unset
+    IS_VERCEL: bool = os.getenv("VERCEL", "") == "1"
     DATABASE_URL: str = os.getenv("DATABASE_URL", "")
-    DEV_FALLBACK_URL: str = f"sqlite:///{(BASE_DIR / 'bcs501_local.db').as_posix()}"
+    _DEFAULT_SQLITE_PATH: Path = Path("/tmp/bcs501_local.db") if IS_VERCEL else (BASE_DIR / "bcs501_local.db")
+    DEV_FALLBACK_URL: str = f"sqlite:///{_DEFAULT_SQLITE_PATH.as_posix()}"
 
     # JWT
     JWT_SECRET: str = os.getenv("JWT_SECRET", "dev-only-ephemeral-secret-change-in-env")
     JWT_ALGORITHM: str = os.getenv("JWT_ALGORITHM", "HS256")
     JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "1440"))
 
-    # File Storage
-    UPLOAD_DIR: Path = Path(os.getenv("UPLOAD_DIR", str(BASE_DIR / "uploads")))
+    # File Storage (uses /tmp/uploads on read-only Vercel serverless filesystem)
+    _DEFAULT_UPLOAD: str = "/tmp/uploads" if IS_VERCEL else str(BASE_DIR / "uploads")
+    UPLOAD_DIR: Path = Path(os.getenv("UPLOAD_DIR", _DEFAULT_UPLOAD))
     if not UPLOAD_DIR.is_absolute():
         UPLOAD_DIR = BASE_DIR / UPLOAD_DIR
     MAX_UPLOAD_MB: int = int(os.getenv("MAX_UPLOAD_MB", "25"))
