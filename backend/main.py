@@ -1,10 +1,11 @@
 """FastAPI entry point serving REST APIs, /uploads, and the vanilla JS frontend."""
 
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from backend.config import get_settings
@@ -73,6 +74,58 @@ app.include_router(site_settings.router)
 @app.get("/api/health")
 def health_check():
     return {"status": "ok", "subject": "BCS501", "university": "VTU"}
+
+
+def _public_origin(request: Request) -> str:
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    return f"{proto}://{host}".rstrip("/")
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def sitemap_xml(request: Request):
+    origin = _public_origin(request)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    entries = [
+        ("/", "1.0", "daily"),
+        ("/pages/modules.html", "0.9", "daily"),
+        ("/pages/modules.html?module=1", "0.8", "weekly"),
+        ("/pages/modules.html?module=2", "0.8", "weekly"),
+        ("/pages/modules.html?module=3", "0.8", "weekly"),
+        ("/pages/modules.html?module=4", "0.8", "weekly"),
+        ("/pages/modules.html?module=5", "0.8", "weekly"),
+        ("/pages/papers.html", "0.9", "weekly"),
+        ("/pages/resources.html", "0.8", "weekly"),
+    ]
+    urls_xml = "\n".join(
+        f"  <url>\n"
+        f"    <loc>{origin}{path}</loc>\n"
+        f"    <lastmod>{today}</lastmod>\n"
+        f"    <changefreq>{freq}</changefreq>\n"
+        f"    <priority>{prio}</priority>\n"
+        f"  </url>"
+        for path, prio, freq in entries
+    )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls_xml}\n"
+        "</urlset>\n"
+    )
+    return Response(content=xml, media_type="application/xml")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt(request: Request):
+    origin = _public_origin(request)
+    body = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /pages/admin.html\n"
+        "Disallow: /api/\n"
+        f"Sitemap: {origin}/sitemap.xml\n"
+    )
+    return Response(content=body, media_type="text/plain")
 
 
 # Serve uploaded files and frontend static files

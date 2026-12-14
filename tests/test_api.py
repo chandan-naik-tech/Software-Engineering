@@ -35,6 +35,15 @@ def test_frontend_pages_serve_without_removed_sections():
         resp = client.get(path)
         assert resp.status_code == 200, f"Failed page/asset {path}: {resp.status_code}"
 
+    resp = client.get("/sitemap.xml")
+    assert resp.status_code == 200
+    assert "application/xml" in resp.headers["content-type"]
+    assert "<urlset" in resp.text and "/pages/modules.html?module=5" in resp.text
+
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200
+    assert "Sitemap:" in robots.text and "/sitemap.xml" in robots.text
+
     # Verify removed sections are absent from rendered HTML pages
     home_html = client.get("/").text
     assert "Questions Analyzed" not in home_html
