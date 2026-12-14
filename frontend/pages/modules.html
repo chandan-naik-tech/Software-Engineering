@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modules 1–5 · BCS501 Software Engineering</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"/>
+  <link rel="preload" as="image" href="/assets/logo-crest.jpg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/theme.css"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <link rel="stylesheet" href="/css/animations.css"/>
+  <link rel="stylesheet" href="/css/pages.css"/>
+</head>
+<body>
+  <script src="/js/preloader.js"></script>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <span class="eyebrow" data-cms="modules_page_eyebrow">BCS501 · Study Materials</span>
+        <h1 class="section-heading" data-cms="modules_page_heading">Modules 1 to 5</h1>
+        <p class="section-lead" data-cms="modules_page_lead">Browse lecture notes, slides, and reference links uploaded by Admin for each VTU BCS501 module.</p>
+
+        <div class="modules-grid" id="modules-tilt-overview" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:2rem;"></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:3rem;">
+      <div class="container module-layout">
+        <aside class="module-sidebar" id="module-sidebar-list" aria-label="Module Navigation"></aside>
+        <div id="module-detail-host">
+          <div class="glass-card" style="padding:2rem;"><p style="color:var(--muted);">Loading modules...</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/common.js" defer></script>
+  <script src="/js/assistant.js" defer></script>
+  <script src="/js/modules.js" defer></script>
+</body>
+</html>

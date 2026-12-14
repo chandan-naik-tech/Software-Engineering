@@ -1,0 +1,291 @@
+/* ============================================================================
+   3D Books, Origami Accents, Progress Rings & Motion Safeguards
+   ============================================================================ */
+
+/* ── Tactile CSS 3D Hardcover Book (Fallback & About Showcase) ────────────── */
+.book3d-scene {
+  perspective: 1400px;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  cursor: grab;
+}
+
+.book3d-float {
+  transform-style: preserve-3d;
+  animation: bookFloat 6s ease-in-out infinite;
+}
+
+.book3d {
+  position: relative;
+  width: 230px;
+  height: 315px;
+  transform-style: preserve-3d;
+  transform: rotateY(-22deg) rotateX(8deg);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.book3d-scene:hover .book3d {
+  transform: rotateY(10deg) rotateX(-4deg) scale(1.03);
+}
+
+.book3d-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 12px 12px 4px;
+  backface-visibility: hidden;
+}
+
+.book3d-front {
+  background: linear-gradient(155deg, var(--mocha), var(--book-spine));
+  border: 1px solid var(--surface-border-strong);
+  box-shadow:
+    inset 0 0 28px var(--glow-amber),
+    18px 24px 48px var(--modal-backdrop);
+  transform: translateZ(20px);
+  padding: 1.75rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.book3d-front::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: var(--primary-gold);
+  opacity: 0.45;
+}
+
+.book3d-spine {
+  width: 40px;
+  height: 315px;
+  background: linear-gradient(90deg, var(--book-spine), var(--mocha));
+  border-left: 1px solid var(--surface-border);
+  transform: rotateY(-90deg) translateZ(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book3d-spine span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  color: var(--primary-gold);
+  text-transform: uppercase;
+}
+
+.book3d-pages {
+  width: 36px;
+  height: 303px;
+  top: 6px;
+  right: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--book-pages) 0px,
+    var(--book-pages) 2px,
+    var(--book-pages-shade) 3px
+  );
+  transform: rotateY(90deg) translateZ(210px);
+}
+
+.book3d-back {
+  background: var(--book-spine);
+  transform: rotateY(180deg) translateZ(20px);
+}
+
+.book3d-ribbon {
+  position: absolute;
+  bottom: -24px;
+  right: 36px;
+  width: 18px;
+  height: 46px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  transform: translateZ(12px);
+  box-shadow: 0 6px 14px var(--glow-amber);
+}
+
+.book3d-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--primary-gold);
+  border: 1px solid var(--surface-border-strong);
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  align-self: flex-start;
+  margin-left: 0.75rem;
+}
+
+.book3d-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.05;
+  color: var(--primary-gold);
+  margin-left: 0.75rem;
+}
+
+.book3d-sub {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-left: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--surface-border);
+}
+
+@keyframes bookFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+/* ── Progress Ring SVG ────────────────────────────────────────────────────── */
+.progress-ring {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.progress-ring-bg {
+  fill: none;
+  stroke: var(--surface-border);
+  stroke-width: 3.5;
+}
+
+.progress-ring-fg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+/* ── Logo Launch Splash & Sub-1s Section Transition Overlay ───────────────── */
+.logo-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  background: radial-gradient(circle at 50% 45%, var(--bg-elevated) 0%, var(--bg) 52%, var(--bg-deep) 100%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  transform: translateZ(0);
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.logo-splash-overlay.instant {
+  transition: none !important;
+}
+
+.logo-splash-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.logo-crest-wrap {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+
+.logo-splash-overlay.quick .logo-crest-wrap {
+  width: 124px;
+  height: 124px;
+}
+
+.logo-orbit {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-top-color: var(--primary-gold);
+  border-right-color: var(--accent);
+  animation: logoOrbitSpin 1.3s linear infinite;
+  box-shadow: 0 0 24px var(--glow);
+  will-change: transform;
+}
+
+.logo-orbit-inner {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--surface-border-strong);
+  animation: logoOrbitSpinReverse 2s linear infinite;
+  will-change: transform;
+}
+
+.logo-crest-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary-gold);
+  box-shadow:
+    0 0 36px var(--glow-strong),
+    0 14px 36px var(--modal-backdrop);
+  transform: scale(0.84);
+  will-change: transform;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.logo-splash-overlay.instant .logo-crest-img {
+  transform: scale(1);
+  transition: none !important;
+}
+
+.logo-splash-overlay.active .logo-crest-img {
+  transform: scale(1);
+}
+
+.logo-splash-label {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--primary-gold);
+  opacity: 0.92;
+  text-align: center;
+}
+
+@keyframes logoOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes logoOrbitSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+/* ── Reduced Motion Compliance ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .book3d-float,
+  .book3d {
+    animation: none !important;
+  }
+}

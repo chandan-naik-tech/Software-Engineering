@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login &amp; Panel · BCS501</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"/>
+  <link rel="preload" as="image" href="/assets/logo-crest.jpg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/theme.css"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <link rel="stylesheet" href="/css/animations.css"/>
+  <link rel="stylesheet" href="/css/pages.css"/>
+</head>
+<body>
+  <script src="/js/preloader.js"></script>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <span class="eyebrow">Administrator Content Management</span>
+        <h1 class="section-heading">Admin Portal</h1>
+        <p class="section-lead">Only the administrator can upload, edit, reorder, or delete modules, notes, question papers, resources, and announcements.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:2.5rem;">
+      <div class="container">
+        <!-- Guard: Admin Login -->
+        <div id="admin-guard" style="max-width:460px;margin-inline:auto;">
+          <form id="admin-login-inline" class="glass-card" style="padding:2rem;display:flex;flex-direction:column;gap:1.1rem;">
+            <span class="eyebrow">Admin Only</span>
+            <h2 style="font-family:var(--font-display);font-size:1.8rem;color:var(--primary);">Admin Login</h2>
+            <div class="field-group">
+              <label class="field-label" for="adm-email">Admin Email</label>
+              <input id="adm-email" type="email" class="input" placeholder="ProfsgBhagwath@gmail.com" required/>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="adm-pass">Password</label>
+              <input id="adm-pass" type="password" class="input" required/>
+            </div>
+            <button type="submit" class="btn btn-primary">Sign In as Admin &rarr;</button>
+          </form>
+        </div>
+
+        <!-- Admin Workspace -->
+        <div id="admin-workspace" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+            <div class="tabs-bar" id="admin-tabs" style="margin-top:0;">
+              <button type="button" class="tab-btn active" data-pane="pane-analytics">Analytics</button>
+              <button type="button" class="tab-btn" data-pane="pane-modules">Modules</button>
+              <button type="button" class="tab-btn" data-pane="pane-notes">Notes &amp; Links</button>
+              <button type="button" class="tab-btn" data-pane="pane-papers">Question Papers</button>
+              <button type="button" class="tab-btn" data-pane="pane-resources">Resources &amp; Notices</button>
+              <button type="button" class="tab-btn" data-pane="pane-site-text">Site Text &amp; Faculty</button>
+            </div>
+            <button type="button" id="admin-logout-btn" class="btn btn-ghost btn-sm">Sign Out</button>
+          </div>
+
+          <!-- Pane 1: Analytics -->
+          <div id="pane-analytics" class="admin-pane">
+            <div class="stats-strip" style="margin-bottom:2rem;">
+              <div class="glass-card stat-card"><div class="stat-value" id="adm-stat-downloads">0</div><div class="stat-label">Total Downloads</div></div>
+              <div class="glass-card stat-card"><div class="stat-value" id="adm-stat-notes">0</div><div class="stat-label">Notes &amp; Links</div></div>
+              <div class="glass-card stat-card"><div class="stat-value" id="adm-stat-papers">0</div><div class="stat-label">Question Papers</div></div>
+              <div class="glass-card stat-card"><div class="stat-value" id="adm-stat-events">0</div><div class="stat-label">Logged Download Events</div></div>
+            </div>
+            <div class="glass-card" style="padding:1.5rem;overflow-x:auto;">
+              <h3 style="font-family:var(--font-display);font-size:1.55rem;color:var(--primary);margin-bottom:1rem;">Top Downloaded Materials</h3>
+              <table class="admin-table">
+                <thead><tr><th>Type</th><th>Title</th><th>Downloads</th></tr></thead>
+                <tbody id="adm-top-downloads"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pane 2: Modules -->
+          <div id="pane-modules" class="admin-pane" style="display:none;">
+            <form id="edit-module-form" class="glass-card" style="padding:1.75rem;display:flex;flex-direction:column;gap:0.95rem;max-width:680px;">
+              <h3 style="font-family:var(--font-display);font-size:1.55rem;color:var(--primary);">Edit Module Details</h3>
+              <div class="field-group">
+                <label class="field-label" for="edit-module-select">Select Module</label>
+                <select id="edit-module-select" class="select"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mod-edit-title">Module Title</label>
+                <input id="mod-edit-title" class="input" required/>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mod-edit-subtitle">Subtitle</label>
+                <input id="mod-edit-subtitle" class="input"/>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mod-edit-desc">Description</label>
+                <textarea id="mod-edit-desc" class="textarea" rows="3"></textarea>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mod-edit-hours">Teaching Hours</label>
+                <input id="mod-edit-hours" type="number" class="input" min="1" max="40"/>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary btn-sm">Save Module Changes</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Pane 3: Notes & Links -->
+          <div id="pane-notes" class="admin-pane" style="display:none;">
+            <form id="upload-note-form" class="glass-card" style="padding:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.5rem;">
+              <div class="field-group">
+                <label class="field-label" for="note-module-id">Module</label>
+                <select id="note-module-id" name="module_id" class="select"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="note-title">Material Title</label>
+                <input id="note-title" name="title" class="input" required/>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="note-kind">Type</label>
+                <select id="note-kind" name="kind" class="select">
+                  <option value="pdf">PDF Notes</option>
+                  <option value="ppt">PPT / Slides</option>
+                  <option value="docx">DOCX Document</option>
+                  <option value="image">Diagram Image</option>
+                  <option value="video">Video Link</option>
+                  <option value="link">Reference Link</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="note-file">Upload File (PDF/PPTX/DOCX/IMG)</label>
+                <input id="note-file" name="file" type="file" class="input" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg,.webp,.svg"/>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="note-url">External URL (if link/video)</label>
+                <input id="note-url" name="external_url" type="url" class="input" placeholder="https://..."/>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="note-order">Sort Order</label>
+                <input id="note-order" name="sort_order" type="number" class="input" value="1"/>
+              </div>
+              <div class="field-group" style="grid-column:1/-1;">
+                <label class="field-label" for="note-desc">Description</label>
+                <input id="note-desc" name="description" class="input"/>
+              </div>
+              <div><button type="submit" class="btn btn-primary btn-sm">Upload Material</button></div>
+            </form>
+
+            <div class="glass-card" style="padding:1.5rem;overflow-x:auto;">
+              <table class="admin-table">
+                <thead><tr><th>Module</th><th>Title</th><th>Type</th><th>Downloads</th><th>Actions</th></tr></thead>
+                <tbody id="adm-notes-table"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pane 4: Question Papers -->
+          <div id="pane-papers" class="admin-pane" style="display:none;">
+            <form id="upload-paper-form" class="glass-card" style="padding:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.5rem;">
+              <div class="field-group"><label class="field-label">Paper Title</label><input name="title" class="input" placeholder="VTU BCS501 — Dec 2025 / Jan 2026" required/></div>
+              <div class="field-group"><label class="field-label">Year</label><input name="year" type="number" class="input" value="2025" required/></div>
+              <div class="field-group"><label class="field-label">Session</label><select name="session" class="select"><option>Dec/Jan</option><option>June/July</option></select></div>
+              <div class="field-group"><label class="field-label">Scheme</label><select name="scheme" class="select"><option>2022 Scheme</option><option>2021 Scheme</option><option>2018 Scheme</option></select></div>
+              <div class="field-group"><label class="field-label">Subject Code</label><input name="subject_code" class="input" value="BCS501"/></div>
+              <div class="field-group"><label class="field-label">Paper PDF</label><input name="file" type="file" class="input" accept=".pdf,.png,.jpg,.jpeg" required/></div>
+              <div><button type="submit" class="btn btn-primary btn-sm">Upload Question Paper</button></div>
+            </form>
+
+            <div class="glass-card" style="padding:1.5rem;overflow-x:auto;">
+              <h3 style="font-family:var(--font-display);font-size:1.4rem;color:var(--primary);margin-bottom:0.85rem;">Uploaded Question Papers</h3>
+              <table class="admin-table">
+                <thead><tr><th>Title</th><th>Year &amp; Session</th><th>Scheme</th><th>Downloads</th><th>Action</th></tr></thead>
+                <tbody id="adm-papers-table"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pane 5: Resources & Announcements -->
+          <div id="pane-resources" class="admin-pane" style="display:none;">
+            <div class="admin-grid" style="margin-bottom:1.5rem;">
+              <form id="upload-resource-form" class="glass-card" style="padding:1.5rem;display:flex;flex-direction:column;gap:0.85rem;">
+                <h3 style="font-family:var(--font-display);font-size:1.5rem;color:var(--primary);">Add Course Resource</h3>
+                <div class="field-group"><label class="field-label">Title</label><input name="title" class="input" required/></div>
+                <div class="field-group"><label class="field-label">Category</label>
+                  <select name="category" class="select">
+                    <option value="syllabus">Official Syllabus</option>
+                    <option value="textbook">Textbook</option>
+                    <option value="reference">Reference Book</option>
+                    <option value="link">Important Link</option>
+                  </select>
+                </div>
+                <div class="field-group"><label class="field-label">Author / Source</label><input name="author_or_source" class="input"/></div>
+                <div class="field-group"><label class="field-label">Description</label><textarea name="description" class="textarea" rows="2"></textarea></div>
+                <div class="field-group"><label class="field-label">File Upload</label><input name="file" type="file" class="input" accept=".pdf,.ppt,.pptx,.doc,.docx,.png,.jpg,.jpeg"/></div>
+                <div class="field-group"><label class="field-label">Or External URL</label><input name="external_url" type="url" class="input"/></div>
+                <button type="submit" class="btn btn-primary btn-sm">Publish Resource</button>
+              </form>
+
+              <form id="create-ann-form" class="glass-card" style="padding:1.5rem;display:flex;flex-direction:column;gap:0.85rem;">
+                <h3 style="font-family:var(--font-display);font-size:1.5rem;color:var(--primary);">Post Announcement</h3>
+                <div class="field-group"><label class="field-label" for="ann-title">Heading</label><input id="ann-title" class="input" required/></div>
+                <div class="field-group"><label class="field-label" for="ann-tag">Tag</label><input id="ann-tag" class="input" value="Notice"/></div>
+                <div class="field-group"><label class="field-label" for="ann-body">Message</label><textarea id="ann-body" class="textarea" rows="4" required></textarea></div>
+                <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.86rem;"><input id="ann-pinned" type="checkbox"/> Pin to top of noticeboard</label>
+                <button type="submit" class="btn btn-primary btn-sm">Post Announcement</button>
+              </form>
+            </div>
+
+            <div class="admin-grid">
+              <div class="glass-card" style="padding:1.5rem;overflow-x:auto;">
+                <h3 style="font-family:var(--font-display);font-size:1.4rem;color:var(--primary);margin-bottom:0.85rem;">Resources</h3>
+                <table class="admin-table">
+                  <thead><tr><th>Category</th><th>Title</th><th>Downloads</th><th>Action</th></tr></thead>
+                  <tbody id="adm-resources-table"></tbody>
+                </table>
+              </div>
+              <div class="glass-card" style="padding:1.5rem;overflow-x:auto;">
+                <h3 style="font-family:var(--font-display);font-size:1.4rem;color:var(--primary);margin-bottom:0.85rem;">Announcements</h3>
+                <table class="admin-table">
+                  <thead><tr><th>Tag</th><th>Title</th><th>Action</th></tr></thead>
+                  <tbody id="adm-anns-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 6: Site Text & Faculty CMS -->
+          <div id="pane-site-text" class="admin-pane" style="display:none;">
+            <form id="site-content-form" class="glass-card" style="padding:1.75rem;display:flex;flex-direction:column;gap:1.5rem;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+                <div>
+                  <span class="eyebrow">Full Website Text Editor</span>
+                  <h3 style="font-family:var(--font-display);font-size:1.75rem;color:var(--primary);margin-top:0.25rem;">Edit Website Text, Headings &amp; Faculty Profile</h3>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Save All Site Text</button>
+              </div>
+              <div id="site-content-fields" class="admin-grid"></div>
+              <div>
+                <button type="submit" class="btn btn-primary">Save All Site Text</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/common.js" defer></script>
+  <script src="/js/assistant.js" defer></script>
+  <script src="/js/admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="VTU BCS501 Software Engineering — Complete Lecture Notes, Previous Year Question Papers, Exam Prep Heatmap, and Faculty Resources."/>
+  <title>Software Engineering (BCS501 · VTU) — Academic Portal</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"/>
+  <link rel="preload" as="image" href="/assets/logo-crest.jpg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/theme.css"/>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <link rel="stylesheet" href="/css/animations.css"/>
+  <link rel="stylesheet" href="/css/pages.css"/>
+</head>
+<body>
+  <script src="/js/preloader.js"></script>
+  <header id="site-header"></header>
+
+  <nav class="hero-index-rail" aria-label="Section Index">
+    <a href="#hero-section" class="active">01</a>
+    <a href="#overview-section">02</a>
+    <a href="#about-section">03</a>
+    <a href="#modules-section">04</a>
+    <a href="#faculty-section">05</a>
+  </nav>
+
+  <main>
+    <!-- 01 · FULL-SCREEN 3D EDITORIAL HERO -->
+    <section class="hero" id="hero-section">
+      <div class="hero-rays" aria-hidden="true"></div>
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="hero-kicker-line"></span>
+            <span data-cms="hero_kicker">Visvesvaraya Technological University</span>
+          </div>
+
+          <h1 class="hero-title-3d" id="hero-title-3d">
+            <span data-cms="hero_title_line1">Software</span><br/><span data-cms="hero_title_line2">Engineering</span><span class="accent-spark">&#10022;</span>
+          </h1>
+
+          <div class="hero-meta-line">
+            <span data-cms="hero_meta_code">BCS501 &middot; VTU</span>
+            <span>|</span>
+            <span data-cms="hero_meta_scheme">5 MODULES &middot; 2022 SCHEME</span>
+          </div>
+
+          <p class="hero-tagline" data-cms="hero_tagline">
+            Curated lecture notes, previous year VTU question papers, prescribed textbooks, and faculty resources — unified in one serene workspace.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="/pages/modules.html" class="btn btn-primary" data-cms="hero_cta_modules">Explore Modules &rarr;</a>
+            <a href="/pages/papers.html" class="btn" data-cms="hero_cta_papers">Question Papers</a>
+            <a href="/pages/resources.html" class="btn btn-ghost" data-cms="hero_cta_resources">Resources</a>
+          </div>
+        </div>
+
+        <!-- 3D Hardcover Book Stage (visible immediately & acts as lightweight fallback) -->
+        <div class="hero-stage">
+          <div id="hero-css-book-fallback" class="book3d-scene" style="transition:opacity 0.6s ease;">
+            <div class="book3d-float">
+              <div class="book3d" aria-hidden="true">
+                <div class="book3d-face book3d-front">
+                  <span class="book3d-badge" data-cms="hero_book_badge">VTU · BCS501</span>
+                  <div class="book3d-title" data-cms="hero_book_title">Software Engineering</div>
+                  <div class="book3d-sub" data-cms="hero_book_sub">Notes · PYQs · Resources</div>
+                </div>
+                <div class="book3d-face book3d-spine"><span data-cms="hero_book_badge">BCS501 · VTU</span></div>
+                <div class="book3d-face book3d-pages"></div>
+                <div class="book3d-face book3d-back"></div>
+                <div class="book3d-ribbon"></div>
+              </div>
+            </div>
+          </div>
+          <p class="hero-stage-caption" data-cms="hero_stage_caption">Interactive 3D Academic Edition &middot; Move cursor to tilt</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · QUICK STATS & CONTINUE WHERE YOU LEFT OFF -->
+    <section class="section reveal-section" id="overview-section" style="padding-bottom:2.5rem;">
+      <div class="container">
+        <div class="stats-strip">
+          <div class="glass-card stat-card">
+            <div class="stat-value" id="stat-modules">5</div>
+            <div class="stat-label" data-cms="stat_label_modules">Syllabus Modules</div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-value" id="stat-notes">0</div>
+            <div class="stat-label" data-cms="stat_label_notes">Notes, Decks &amp; Links</div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-value" id="stat-papers">0</div>
+            <div class="stat-label" data-cms="stat_label_papers">Question Papers</div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-value" data-cms="stat_value_scheme">2022</div>
+            <div class="stat-label" data-cms="stat_label_scheme">VTU Scheme</div>
+          </div>
+        </div>
+
+        <div id="continue-banner" class="glass-card continue-banner" style="display:none;">
+          <div>
+            <span class="badge badge-amber" id="continue-type">Recently Viewed</span>
+            <h2 id="continue-title" style="font-family:var(--font-display);font-size:1.45rem;color:var(--primary);margin-top:0.4rem;">Continue Studying</h2>
+          </div>
+          <a id="continue-link" href="/pages/modules.html" class="btn btn-primary btn-sm">Continue Where You Left Off &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · ABOUT BCS501 + TACTILE 3D SYLLABUS BOOK -->
+    <section class="section reveal-section" id="about-section">
+      <div class="container about-grid">
+        <div>
+          <span class="eyebrow" data-cms="about_eyebrow">About The Course</span>
+          <h2 class="section-heading" data-cms="about_heading">Engineering Reliable Software Systems at Scale</h2>
+          <p class="section-lead" data-cms="about_lead">
+            BCS501 equips VTU Computer Science &amp; Engineering students with systematic methodologies spanning process models, requirements specification, architectural design, testing assurance, and project estimation.
+          </p>
+
+          <div class="outcomes-grid">
+            <div class="outcome-pill">
+              <strong data-cms="co1_title">CO1 &middot; PROCESSES</strong>
+              <span data-cms="co1_text">Evaluate Waterfall, Incremental, Spiral, Scrum &amp; XP workflows.</span>
+            </div>
+            <div class="outcome-pill">
+              <strong data-cms="co2_title">CO2 &middot; MODELING</strong>
+              <span data-cms="co2_text">Draft IEEE 830 SRS documents &amp; UML system diagrams.</span>
+            </div>
+            <div class="outcome-pill">
+              <strong data-cms="co3_title">CO3 &amp; CO4 &middot; DESIGN &amp; QA</strong>
+              <span data-cms="co3_text">Apply MVC, Layered patterns, TDD, Black/White-box testing &amp; CMMI.</span>
+            </div>
+            <div class="outcome-pill">
+              <strong data-cms="co5_title">CO5 &middot; ESTIMATION</strong>
+              <span data-cms="co5_text">Compute COCOMO II effort, manage risks &amp; plan legacy evolution.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="padding:2rem;text-align:center;">
+          <div class="book3d-scene">
+            <div class="book3d-float">
+              <div class="book3d">
+                <div class="book3d-face book3d-front">
+                  <span class="book3d-badge" data-cms="compendium_badge">2022 SCHEME</span>
+                  <div class="book3d-title" data-cms="compendium_title">BCS501 Course Compendium</div>
+                  <div class="book3d-sub" data-cms="compendium_sub">CIE 50 &middot; SEE 50 &middot; 4 Credits</div>
+                </div>
+                <div class="book3d-face book3d-spine"><span>SOFTWARE ENGINEERING</span></div>
+                <div class="book3d-face book3d-pages"></div>
+                <div class="book3d-face book3d-back"></div>
+                <div class="book3d-ribbon"></div>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:0.86rem;color:var(--muted);margin-top:0.5rem;">
+            Hover to inspect the 3D Syllabus Compendium &middot; <a href="/pages/resources.html?category=syllabus" style="color:var(--primary);text-decoration:underline;">View Official Syllabus PDF</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · MODULES 1–5 (3D TILT CARDS) -->
+    <section class="section reveal-section" id="modules-section">
+      <div class="container">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;">
+          <div>
+            <span class="eyebrow" data-cms="home_modules_eyebrow">Structured Curriculum</span>
+            <h2 class="section-heading" data-cms="home_modules_heading">Five VTU Syllabus Modules</h2>
+          </div>
+          <a href="/pages/modules.html" class="btn btn-sm">Open Module Workspace &rarr;</a>
+        </div>
+
+        <div class="modules-grid" id="home-modules-grid">
+          <div class="glass-card" style="padding:2rem;"><p style="color:var(--muted);">Loading modules...</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · FACULTY ANNOUNCEMENTS & SUBJECT FACULTY -->
+    <section class="section reveal-section" id="faculty-section">
+      <div class="container">
+        <span class="eyebrow" data-cms="announcements_eyebrow">Faculty Noticeboard</span>
+        <h2 class="section-heading" data-cms="announcements_heading">Latest Announcements</h2>
+        <div class="announcements-grid" id="home-announcements"></div>
+
+        <div class="glass-card faculty-card" style="margin-top:3rem;">
+          <div class="faculty-avatar" aria-hidden="true" data-cms="faculty_initials">AK</div>
+          <div>
+            <span class="eyebrow" data-cms="faculty_eyebrow">Subject Faculty &amp; Course Coordinator</span>
+            <h3 style="font-family:var(--font-display);font-size:2rem;color:var(--primary);margin-top:0.4rem;" data-cms="faculty_name">Prof. Ananya Kulkarni</h3>
+            <p style="color:var(--accent);font-size:0.9rem;font-weight:600;margin-top:0.2rem;" data-cms="faculty_department">Department of Computer Science &amp; Engineering &middot; Anjuman Institute of Technology and Management</p>
+            <p style="color:var(--muted);margin-top:0.75rem;max-width:66ch;" data-cms="faculty_quote">
+              &ldquo;All lecture notes, previous year VTU question papers, official syllabus documents, and reference textbooks are uploaded and maintained here as the semester progresses.&rdquo;
+            </p>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.25rem;font-size:0.82rem;color:var(--muted);">
+              <span data-cms="faculty_hours">Consultation: Mon &ndash; Fri, 2:30 PM &ndash; 4:30 PM</span>
+              <span>&middot;</span>
+              <span data-cms="faculty_room">CSE Block, Anjuman Institute of Technology and Management</span>
+              <span>&middot;</span>
+              <a href="/pages/admin.html" style="color:var(--primary);text-decoration:underline;">Admin Login</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/common.js" defer></script>
+  <script src="/js/assistant.js" defer></script>
+  <script src="/js/hero3d.js" defer></script>
+  <script src="/js/home.js" defer></script>
+</body>
+</html>

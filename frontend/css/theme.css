@@ -1,0 +1,129 @@
+/* ============================================================================
+   BCS501 · VTU Software Engineering — Theme Tokens
+   ALL colors are defined strictly in this file. Do not hardcode colors elsewhere.
+   Palette: Mocha Brown (#5B4632), Champagne Gold (#F4D9A0), Burnt Amber (#C8792C)
+   ============================================================================ */
+
+:root {
+  /* Core Brand Palette */
+  --mocha: #5B4632;
+  --primary: #F4D9A0;         /* Champagne Gold */
+  --primary-gold: #F4D9A0;    /* Always Champagne Gold for metallic accents */
+  --accent: #C8792C;          /* Burnt Amber */
+
+  /* Dark Editorial Surfaces */
+  --bg: #1B130C;
+  --bg-deep: #110B06;
+  --bg-elevated: #281D14;
+  --surface: rgba(91, 70, 50, 0.28);
+  --surface-strong: rgba(34, 24, 16, 0.92);
+  --surface-card: linear-gradient(145deg, rgba(91, 70, 50, 0.36), rgba(27, 19, 12, 0.88));
+  --surface-hover: rgba(91, 70, 50, 0.48);
+  --surface-border: rgba(244, 217, 160, 0.20);
+  --surface-border-strong: rgba(244, 217, 160, 0.45);
+  --divider: rgba(244, 217, 160, 0.14);
+
+  /* Typography */
+  --text: #FAF1DF;
+  --text-on-gold: #1B130C;
+  --muted: #CBB99B;
+  --muted-soft: rgba(203, 185, 155, 0.68);
+
+  /* Lighting, Glows & Volumetric Sunbeams */
+  --glow: rgba(244, 217, 160, 0.24);
+  --glow-strong: rgba(244, 217, 160, 0.42);
+  --glow-amber: rgba(200, 121, 44, 0.36);
+  --ray-light: rgba(244, 217, 160, 0.14);
+  --ray-amber: rgba(200, 121, 44, 0.15);
+  --hero-backdrop: radial-gradient(
+    ellipse at 78% 14%,
+    rgba(244, 217, 160, 0.22) 0%,
+    rgba(200, 121, 44, 0.16) 28%,
+    rgba(91, 70, 50, 0.44) 55%,
+    #1B130C 100%
+  );
+  --nav-backdrop: rgba(27, 19, 12, 0.78);
+  --modal-backdrop: rgba(12, 8, 5, 0.82);
+
+  /* Semantic Status */
+  --success: #86C58E;
+  --success-bg: rgba(134, 197, 142, 0.15);
+  --warning: #F4D9A0;
+  --warning-bg: rgba(244, 217, 160, 0.14);
+  --danger: #E67C65;
+  --danger-bg: rgba(230, 124, 101, 0.15);
+  --info-bg: rgba(200, 121, 44, 0.18);
+
+  /* Heatmap Priority Tiers */
+  --heat-0: rgba(91, 70, 50, 0.24);
+  --heat-1: rgba(244, 217, 160, 0.22);
+  --heat-2: rgba(200, 121, 44, 0.42);
+  --heat-3: rgba(200, 121, 44, 0.78);
+
+  /* Shadows */
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.48);
+  --shadow-gold: 0 0 38px rgba(244, 217, 160, 0.16);
+  --book-pages: #EFE2CA;
+  --book-pages-shade: #D8C4A0;
+  --book-spine: #423121;
+
+  /* Font Stacks */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+}
+
+/* Warm Champagne & Mocha Light Theme */
+[data-theme="light"] {
+  --bg: #FAF3E6;
+  --bg-deep: #EFE3CE;
+  --bg-elevated: #FFF9EE;
+  --surface: rgba(255, 250, 240, 0.82);
+  --surface-strong: rgba(255, 248, 236, 0.97);
+  --surface-card: linear-gradient(145deg, rgba(244, 217, 160, 0.28), rgba(255, 250, 240, 0.94));
+  --surface-hover: rgba(244, 217, 160, 0.34);
+  --surface-border: rgba(91, 70, 50, 0.20);
+  --surface-border-strong: rgba(200, 121, 44, 0.45);
+  --divider: rgba(91, 70, 50, 0.14);
+
+  --primary: #5B4632;         /* Rich Mocha Brown headings in light mode */
+  --primary-gold: #F4D9A0;
+  --accent: #C8792C;
+  --text: #271C12;
+  --text-on-gold: #1B130C;
+  --muted: #6C5642;
+  --muted-soft: rgba(108, 86, 66, 0.72);
+
+  --glow: rgba(200, 121, 44, 0.22);
+  --glow-strong: rgba(200, 121, 44, 0.38);
+  --glow-amber: rgba(200, 121, 44, 0.30);
+  --ray-light: rgba(244, 217, 160, 0.42);
+  --ray-amber: rgba(200, 121, 44, 0.16);
+  --hero-backdrop: radial-gradient(
+    ellipse at 78% 14%,
+    rgba(244, 217, 160, 0.72) 0%,
+    rgba(200, 121, 44, 0.22) 38%,
+    rgba(250, 243, 230, 0.96) 86%
+  );
+  --nav-backdrop: rgba(250, 243, 230, 0.86);
+  --modal-backdrop: rgba(43, 31, 21, 0.65);
+
+  --success: #2E6F40;
+  --success-bg: rgba(46, 111, 64, 0.12);
+  --warning: #9B5C18;
+  --warning-bg: rgba(200, 121, 44, 0.14);
+  --danger: #B33A26;
+  --danger-bg: rgba(179, 58, 38, 0.12);
+  --info-bg: rgba(200, 121, 44, 0.14);
+
+  --heat-0: rgba(91, 70, 50, 0.08);
+  --heat-1: rgba(244, 217, 160, 0.55);
+  --heat-2: rgba(200, 121, 44, 0.35);
+  --heat-3: rgba(200, 121, 44, 0.68);
+
+  --shadow-card: 0 20px 50px rgba(91, 70, 50, 0.14);
+  --shadow-gold: 0 8px 30px rgba(200, 121, 44, 0.18);
+  --book-pages: #FFFDF8;
+  --book-pages-shade: #E6D8BE;
+  --book-spine: #423121;
+}
