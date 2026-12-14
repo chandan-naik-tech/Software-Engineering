@@ -136,6 +136,11 @@ app.mount("/pages", StaticFiles(directory=str(FRONTEND_DIR / "pages")), name="pa
 app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIR / "assets")), name="assets")
 
 
+@app.get("/google9a68ea8901b88d9b.html", include_in_schema=False)
+def google_verification():
+    return FileResponse(FRONTEND_DIR / "google9a68ea8901b88d9b.html")
+
+
 @app.get("/")
 def serve_index():
     return FileResponse(FRONTEND_DIR / "index.html")

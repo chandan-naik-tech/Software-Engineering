@@ -44,6 +44,10 @@ def test_frontend_pages_serve_without_removed_sections():
     assert robots.status_code == 200
     assert "Sitemap:" in robots.text and "/sitemap.xml" in robots.text
 
+    gverify = client.get("/google9a68ea8901b88d9b.html")
+    assert gverify.status_code == 200
+    assert "google-site-verification: google9a68ea8901b88d9b.html" in gverify.text
+
     # Verify removed sections are absent from rendered HTML pages
     home_html = client.get("/").text
     assert "Questions Analyzed" not in home_html

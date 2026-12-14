@@ -12,6 +12,10 @@
   ],
   "routes": [
     {
+      "src": "/google9a68ea8901b88d9b.html",
+      "dest": "/frontend/google9a68ea8901b88d9b.html"
+    },
+    {
       "src": "/sitemap.xml",
       "dest": "/api/index.py"
     },
