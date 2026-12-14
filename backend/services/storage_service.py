@@ -1,10 +1,15 @@
-"""Validated file upload and local /uploads storage service."""
+"""Validated file upload and persistent DB + /uploads storage service."""
 
+import mimetypes
 from pathlib import Path
 import re
 import uuid
 from fastapi import HTTPException, UploadFile, status
+from fastapi.responses import FileResponse, Response
+from sqlalchemy.orm import Session
+
 from backend.config import get_settings
+from backend.db.models import StoredFile
 
 settings = get_settings()
 
@@ -22,8 +27,24 @@ def sanitize_filename(filename: str) -> str:
     return f"{stem}_{uuid.uuid4().hex[:8]}{ext}"
 
 
-async def save_upload_file(upload: UploadFile, category: str) -> tuple[str, int]:
-    """Validate extension & size and save under /uploads/<category>/. Returns (web_path, size_bytes)."""
+def guess_content_type(filename: str, fallback: str = "application/octet-stream") -> str:
+    ext = Path(filename).suffix.lower()
+    if ext == ".pdf":
+        return "application/pdf"
+    if ext == ".pptx":
+        return "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    if ext == ".ppt":
+        return "application/vnd.ms-powerpoint"
+    if ext == ".docx":
+        return "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    if ext == ".doc":
+        return "application/msword"
+    guessed, _ = mimetypes.guess_type(filename)
+    return guessed or fallback
+
+
+async def save_upload_file(upload: UploadFile, category: str, db: Session | None = None) -> tuple[str, int]:
+    """Validate extension & size, save to disk (best-effort) AND persist in StoredFile DB table."""
     if category not in SUBFOLDER_MAP:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid upload category.")
     if not upload.filename:
@@ -48,12 +69,29 @@ async def save_upload_file(upload: UploadFile, category: str) -> tuple[str, int]
         )
 
     safe_name = sanitize_filename(upload.filename)
-    target_dir = settings.UPLOAD_DIR / SUBFOLDER_MAP[category]
-    target_dir.mkdir(parents=True, exist_ok=True)
-    dest = target_dir / safe_name
-    dest.write_bytes(content)
+    web_path = f"/uploads/{SUBFOLDER_MAP[category]}/{safe_name}"
+    ctype = upload.content_type or guess_content_type(safe_name)
 
-    return f"/uploads/{SUBFOLDER_MAP[category]}/{safe_name}", size
+    # Save to local/tmp disk if writable
+    try:
+        target_dir = settings.UPLOAD_DIR / SUBFOLDER_MAP[category]
+        target_dir.mkdir(parents=True, exist_ok=True)
+        (target_dir / safe_name).write_bytes(content)
+    except OSError:
+        pass
+
+    # Persist bytes in database so serverless hosts (Vercel) never lose files
+    if db is not None:
+        db.add(
+            StoredFile(
+                web_path=web_path,
+                filename=safe_name,
+                content_type=ctype,
+                data=content,
+            )
+        )
+
+    return web_path, size
 
 
 def resolve_safe_upload_path(web_path: str) -> Path | None:
@@ -70,7 +108,32 @@ def resolve_safe_upload_path(web_path: str) -> Path | None:
     return candidate
 
 
-def delete_upload_file(web_path: str) -> None:
+def build_file_response(web_path: str, db: Session, download: bool = False):
+    """Serve file from disk if present, otherwise stream seamlessly from StoredFile in Neon DB."""
+    disposition = "attachment" if download else "inline"
+    resolved = resolve_safe_upload_path(web_path)
+    if resolved:
+        return FileResponse(
+            path=resolved,
+            filename=resolved.name,
+            media_type=guess_content_type(resolved.name),
+            headers={"Content-Disposition": f'{disposition}; filename="{resolved.name}"'},
+        )
+
+    stored = db.query(StoredFile).filter(StoredFile.web_path == web_path).first()
+    if stored:
+        return Response(
+            content=stored.data,
+            media_type=stored.content_type or guess_content_type(stored.filename),
+            headers={"Content-Disposition": f'{disposition}; filename="{stored.filename}"'},
+        )
+
+    return None
+
+
+def delete_upload_file(web_path: str, db: Session | None = None) -> None:
     path = resolve_safe_upload_path(web_path)
     if path:
         path.unlink(missing_ok=True)
+    if db is not None and web_path:
+        db.query(StoredFile).filter(StoredFile.web_path == web_path).delete()

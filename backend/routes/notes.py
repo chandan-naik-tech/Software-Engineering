@@ -9,7 +9,7 @@ from backend.db.database import get_db
 from backend.db.models import DownloadLog, Module, Note, User
 from backend.schemas.schemas import NoteOut, NoteUpdate, ReorderRequest, sanitize_text
 from backend.services.auth_service import get_client_ip, get_optional_user, require_admin
-from backend.services.storage_service import delete_upload_file, resolve_safe_upload_path, save_upload_file
+from backend.services.storage_service import build_file_response, delete_upload_file, save_upload_file
 
 router = APIRouter(prefix="/api/notes", tags=["Notes"])
 
@@ -50,7 +50,7 @@ async def create_note(
     file_path = ""
     file_size = 0
     if file and file.filename:
-        file_path, file_size = await save_upload_file(file, "notes")
+        file_path, file_size = await save_upload_file(file, "notes", db)
     elif kind in {"pdf", "ppt", "docx", "image"} and not external_url.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Upload a file or provide a URL.")
 
@@ -109,7 +109,7 @@ def delete_note(
     note = db.query(Note).filter(Note.id == note_id).first()
     if not note:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note not found.")
-    delete_upload_file(note.file_path)
+    delete_upload_file(note.file_path, db)
     db.delete(note)
     db.commit()
 
@@ -140,10 +140,6 @@ def download_or_view_note(
     if not note or not note.file_path:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Note file not found.")
 
-    resolved = resolve_safe_upload_path(note.file_path)
-    if not resolved:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing on disk.")
-
     note.download_count += 1
     db.add(
         DownloadLog(
@@ -155,9 +151,7 @@ def download_or_view_note(
     )
     db.commit()
 
-    disposition = "attachment" if download else "inline"
-    return FileResponse(
-        path=resolved,
-        filename=resolved.name,
-        headers={"Content-Disposition": f'{disposition}; filename="{resolved.name}"'},
-    )
+    resp = build_file_response(note.file_path, db, download=download)
+    if not resp:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing.")
+    return resp

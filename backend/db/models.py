@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -202,3 +203,13 @@ class SiteSetting(Base):
     key = Column(String(120), primary_key=True)
     value = Column(Text, nullable=False, default="")
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class StoredFile(Base):
+    __tablename__ = "stored_files"
+
+    web_path = Column(String(500), primary_key=True)
+    filename = Column(String(260), nullable=False)
+    content_type = Column(String(140), nullable=False, default="application/octet-stream")
+    data = Column(LargeBinary, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)

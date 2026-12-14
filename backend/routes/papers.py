@@ -17,7 +17,7 @@ from backend.schemas.schemas import (
 )
 from backend.services.analytics_service import build_exam_prep_analytics
 from backend.services.auth_service import get_client_ip, get_optional_user, require_admin
-from backend.services.storage_service import delete_upload_file, resolve_safe_upload_path, save_upload_file
+from backend.services.storage_service import build_file_response, delete_upload_file, save_upload_file
 
 router = APIRouter(prefix="/api", tags=["Question Papers & Exam Prep"])
 
@@ -51,7 +51,7 @@ async def create_paper(
     db: Session = Depends(get_db),
     _admin: User = Depends(require_admin),
 ):
-    file_path, file_size = await save_upload_file(file, "papers")
+    file_path, file_size = await save_upload_file(file, "papers", db)
     paper = QuestionPaper(
         title=sanitize_text(title),
         year=year,
@@ -102,7 +102,7 @@ def delete_paper(
     paper = db.query(QuestionPaper).filter(QuestionPaper.id == paper_id).first()
     if not paper:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Question paper not found.")
-    delete_upload_file(paper.file_path)
+    delete_upload_file(paper.file_path, db)
     db.delete(paper)
     db.commit()
 
@@ -119,10 +119,6 @@ def download_or_view_paper(
     if not paper or not paper.file_path:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Question paper file not found.")
 
-    resolved = resolve_safe_upload_path(paper.file_path)
-    if not resolved:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing on disk.")
-
     paper.download_count += 1
     db.add(
         DownloadLog(
@@ -134,12 +130,10 @@ def download_or_view_paper(
     )
     db.commit()
 
-    disposition = "attachment" if download else "inline"
-    return FileResponse(
-        path=resolved,
-        filename=resolved.name,
-        headers={"Content-Disposition": f'{disposition}; filename="{resolved.name}"'},
-    )
+    resp = build_file_response(paper.file_path, db, download=download)
+    if not resp:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing.")
+    return resp
 
 
 # ── Exam Prep Questions CRUD & Analytics ──────────────────────────────────────

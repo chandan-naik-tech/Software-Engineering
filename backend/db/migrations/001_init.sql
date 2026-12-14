@@ -202,3 +202,12 @@ CREATE TABLE IF NOT EXISTS site_settings (
     value           TEXT NOT NULL DEFAULT '',
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- 14. Persistent File Blob Storage (ensures uploaded PDFs/PPTX/DOCX work on Vercel serverless)
+CREATE TABLE IF NOT EXISTS stored_files (
+    web_path        VARCHAR(500) PRIMARY KEY,
+    filename        VARCHAR(260) NOT NULL,
+    content_type    VARCHAR(140) NOT NULL DEFAULT 'application/octet-stream',
+    data            BYTEA NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

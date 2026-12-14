@@ -2,6 +2,7 @@
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
+from sqlalchemy.pool import NullPool
 from backend.config import get_settings
 
 settings = get_settings()
@@ -23,8 +24,11 @@ IS_POSTGRES = DATABASE_URL.startswith("postgresql")
 
 engine_kwargs: dict = {"pool_pre_ping": True}
 if IS_POSTGRES:
-    # Neon serverless PostgreSQL benefits from pool_recycle and sslmode
-    engine_kwargs.update({"pool_recycle": 300, "pool_size": 5, "max_overflow": 10})
+    if settings.IS_VERCEL:
+        # Vercel serverless functions should not hold long-lived pooled connections across freezes
+        engine_kwargs.update({"poolclass": NullPool})
+    else:
+        engine_kwargs.update({"pool_recycle": 45, "pool_size": 5, "max_overflow": 10})
 else:
     engine_kwargs.update({"connect_args": {"check_same_thread": False}})
 
@@ -50,7 +54,10 @@ def get_db():
     try:
         yield db
     finally:
-        db.close()
+        try:
+            db.close()
+        except Exception:
+            pass
 
 
 def init_db() -> None:

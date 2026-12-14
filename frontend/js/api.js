@@ -88,6 +88,9 @@ async function apiFetch(path, options = {}) {
   }
 
   if (!resp.ok) {
+    if (resp.status === 413) {
+      throw new Error('File is too large for serverless upload (max ~4 MB on Vercel). For larger PDFs, upload to Google Drive/OneDrive and paste the External URL.');
+    }
     const message = (data && (data.detail || data.message)) || `Request failed (${resp.status})`;
     throw new Error(typeof message === 'string' ? message : JSON.stringify(message));
   }
