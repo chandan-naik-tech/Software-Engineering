@@ -43,7 +43,7 @@ async function loadPapers() {
           <p style="font-size:0.82rem;color:var(--muted);margin-top:0.4rem;">Code: ${escapeHtml(p.subject_code)} · ${p.download_count} downloads ${p.file_size ? `· ${formatBytes(p.file_size)}` : ''}</p>
         </div>
         <div class="item-actions">
-          <button type="button" class="btn btn-primary btn-sm view-paper-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}">View Paper</button>
+          <button type="button" class="btn btn-primary btn-sm view-paper-btn" data-id="${p.id}" data-path="${escapeHtml(p.file_path)}" data-title="${escapeHtml(p.title)}">View Paper</button>
           <a href="/api/papers/${p.id}/file?download=true" class="btn btn-sm" download>Download</a>
           <button type="button" class="btn btn-ghost btn-sm bookmark-paper-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}">Save</button>
         </div>
@@ -58,6 +58,7 @@ async function loadPapers() {
         openDocumentViewer(btn.dataset.title, `/api/papers/${id}/file`, `/api/papers/${id}/file?download=true`, {
           item_type: 'paper',
           item_id: id,
+          filePath: btn.dataset.path,
           title: btn.dataset.title,
           url: `/pages/papers.html?paper=${id}`,
         });

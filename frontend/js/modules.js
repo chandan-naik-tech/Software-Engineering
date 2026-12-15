@@ -1,5 +1,5 @@
 /**
- * Modules Page: 5-Module Switcher, 3D Tilt Overview, and Admin-uploaded Notes/Slides/Links.
+ * Modules Page: Top 5-Module Selector Cards and Immediate Notes/Slides/Links List
  */
 let allModules = [];
 let activeModuleNumber = 1;
@@ -18,7 +18,6 @@ async function loadModulesWorkspace() {
   try {
     allModules = await apiFetch('/api/modules');
     renderModuleCardsBar();
-    renderModuleSidebar();
     renderActiveModule();
   } catch (err) {
     document.getElementById('module-detail-host').innerHTML = `<p style="color:var(--danger);">Failed to load modules: ${escapeHtml(err.message)}</p>`;
@@ -55,30 +54,7 @@ function renderModuleCardsBar() {
   initTiltCards('#modules-tilt-overview .module-tilt-card');
 }
 
-function renderModuleSidebar() {
-  const side = document.getElementById('module-sidebar-list');
-  if (!side) return;
-  side.innerHTML = allModules
-    .map((m) => `
-      <button type="button" class="module-nav-item ${m.module_number === activeModuleNumber ? 'active' : ''}" data-mod="${m.module_number}">
-        <div>
-          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);">MODULE 0${m.module_number}</div>
-          <div style="font-weight:600;font-size:0.92rem;color:var(--text);">${escapeHtml(m.title)}</div>
-        </div>
-        <span class="badge">${m.notes.length}</span>
-      </button>
-    `)
-    .join('');
-
-  side.querySelectorAll('[data-mod]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      selectModule(parseInt(btn.dataset.mod, 10));
-    });
-  });
-}
-
 function selectModule(modNum) {
-  if (modNum === activeModuleNumber) return;
   const applySwitch = () => {
     activeModuleNumber = modNum;
     const url = new URL(window.location.href);
@@ -95,12 +71,12 @@ function selectModule(modNum) {
       });
     }
     renderModuleCardsBar();
-    renderModuleSidebar();
     renderActiveModule();
+    document.getElementById('module-detail-host')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  if (window.playLogoTransition) {
-    window.playLogoTransition(applySwitch, 520);
+  if (window.playLogoTransition && modNum !== activeModuleNumber) {
+    window.playLogoTransition(applySwitch, 480);
   } else {
     applySwitch();
   }
@@ -117,7 +93,13 @@ function renderActiveModule() {
           const isExternal = n.kind === 'link' || n.kind === 'video' || (!n.file_path && n.external_url);
           const viewUrl = isExternal ? n.external_url : `/api/notes/${n.id}/file`;
           const dlUrl = isExternal ? n.external_url : `/api/notes/${n.id}/file?download=true`;
-          const canPreview = !isExternal && (n.file_path.endsWith('.pdf') || n.kind === 'pdf' || n.kind === 'ppt' || n.kind === 'image');
+          const canPreview = !isExternal && (
+            n.file_path.toLowerCase().endsWith('.pdf') ||
+            n.kind === 'pdf' ||
+            n.kind === 'ppt' ||
+            n.kind === 'docx' ||
+            n.kind === 'image'
+          );
 
           return `
             <article class="glass-card item-card">
@@ -132,7 +114,7 @@ function renderActiveModule() {
               <div class="item-actions">
                 ${
                   canPreview
-                    ? `<button type="button" class="btn btn-primary btn-sm view-note-btn" data-id="${n.id}" data-title="${escapeHtml(n.title)}" data-view="${escapeHtml(viewUrl)}" data-dl="${escapeHtml(dlUrl)}" data-mod="${mod.module_number}">View</button>`
+                    ? `<button type="button" class="btn btn-primary btn-sm view-note-btn" data-id="${n.id}" data-kind="${escapeHtml(n.kind)}" data-path="${escapeHtml(n.file_path)}" data-title="${escapeHtml(n.title)}" data-view="${escapeHtml(viewUrl)}" data-dl="${escapeHtml(dlUrl)}" data-mod="${mod.module_number}">View</button>`
                     : `<a href="${escapeHtml(viewUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open ${n.kind === 'video' ? 'Video' : 'Link'}</a>`
                 }
                 ${!isExternal ? `<a href="${escapeHtml(dlUrl)}" class="btn btn-sm" download>Download</a>` : ''}
@@ -164,6 +146,8 @@ function renderActiveModule() {
       openDocumentViewer(btn.dataset.title, btn.dataset.view, btn.dataset.dl, {
         item_type: 'note',
         item_id: parseInt(btn.dataset.id, 10),
+        kind: btn.dataset.kind,
+        filePath: btn.dataset.path,
         title: btn.dataset.title,
         url: `/pages/modules.html?module=${btn.dataset.mod}&note=${btn.dataset.id}`,
       });

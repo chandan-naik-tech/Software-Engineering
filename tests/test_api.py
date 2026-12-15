@@ -58,6 +58,10 @@ def test_frontend_pages_serve_without_removed_sections():
     modules_html = client.get("/pages/modules.html").text
     assert "Syllabus Topics" not in modules_html
     assert "Progress Tracker" not in modules_html
+    assert "module-sidebar-list" not in modules_html
+
+    admin_html = client.get("/pages/admin.html").text
+    assert "ProfsgBhagwath@gmail.com" not in admin_html
 
     papers_html = client.get("/pages/papers.html").text
     assert "Exam Prep Heatmap" not in papers_html
@@ -156,7 +160,9 @@ def test_admin_upload_reflects_on_site_and_cleans_up():
     note_id = note_resp.json()["id"]
 
     assert any(n["id"] == note_id for n in client.get("/api/notes").json())
-    assert client.get(f"/api/notes/{note_id}/file").status_code == 200
+    view_resp = client.get(f"/api/notes/{note_id}/file")
+    assert view_resp.status_code == 200
+    assert view_resp.headers.get("content-disposition") == "inline"
     assert client.get("/api/search?q=Agile").json()["total"] >= 1
 
     # Admin uploads a question paper -> immediately reflected in /api/papers

@@ -351,22 +351,22 @@ function injectGlobalModals() {
             <button type="button" class="icon-btn" id="close-pdf-modal" aria-label="Close Viewer">&times;</button>
           </div>
         </div>
-        <div class="modal-body">
-          <iframe id="pdf-modal-frame" class="pdf-frame" title="Document Preview"></iframe>
+        <div class="modal-body" id="pdf-modal-body">
+          <div id="pdf-modal-stage" class="pdf-frame" style="overflow-y:auto;padding:0.75rem;display:flex;flex-direction:column;align-items:center;gap:0.75rem;"></div>
         </div>
       </div>
     `;
     document.body.appendChild(pdfModal);
 
-    document.getElementById('close-pdf-modal').addEventListener('click', () => {
+    const closePdfViewer = () => {
       pdfModal.classList.remove('open');
-      document.getElementById('pdf-modal-frame').src = 'about:blank';
-    });
+      const stage = document.getElementById('pdf-modal-stage');
+      if (stage) stage.innerHTML = '';
+    };
+
+    document.getElementById('close-pdf-modal').addEventListener('click', closePdfViewer);
     pdfModal.addEventListener('click', (e) => {
-      if (e.target === pdfModal) {
-        pdfModal.classList.remove('open');
-        document.getElementById('pdf-modal-frame').src = 'about:blank';
-      }
+      if (e.target === pdfModal) closePdfViewer();
     });
   }
 
@@ -381,7 +381,8 @@ function injectGlobalModals() {
       const pm = document.getElementById('pdf-modal');
       if (pm && pm.classList.contains('open')) {
         pm.classList.remove('open');
-        document.getElementById('pdf-modal-frame').src = 'about:blank';
+        const stage = document.getElementById('pdf-modal-stage');
+        if (stage) stage.innerHTML = '';
       }
     }
   });
@@ -487,15 +488,102 @@ async function runGlobalSearch(q) {
   }
 }
 
-function openDocumentViewer(title, viewUrl, downloadUrl, recentMeta = null) {
+let _pdfJsPromise = null;
+async function getPdfJsLib() {
+  if (!_pdfJsPromise) {
+    _pdfJsPromise = import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs').then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs';
+      return lib;
+    });
+  }
+  return _pdfJsPromise;
+}
+
+async function openDocumentViewer(title, viewUrl, downloadUrl, recentMeta = null) {
   const modal = document.getElementById('pdf-modal');
-  if (!modal) return;
+  const stage = document.getElementById('pdf-modal-stage');
+  if (!modal || !stage) return;
+
   document.getElementById('pdf-modal-title').textContent = title;
-  document.getElementById('pdf-modal-frame').src = viewUrl;
   document.getElementById('pdf-modal-download').href = downloadUrl || viewUrl;
   modal.classList.add('open');
+
   if (recentMeta) {
     recordLocalRecent(recentMeta);
+  }
+
+  const filePath = (recentMeta && recentMeta.filePath ? recentMeta.filePath : viewUrl).toLowerCase();
+  const kind = (recentMeta && recentMeta.kind ? recentMeta.kind : '').toLowerCase();
+  const isImage = kind === 'image' || /\.(png|jpe?g|webp|svg)$/i.test(filePath);
+  const isOffice = kind === 'ppt' || kind === 'docx' || /\.(pptx?|docx?)$/i.test(filePath);
+
+  if (isImage) {
+    stage.innerHTML = `<img src="${escapeHtml(viewUrl)}" alt="${escapeHtml(title)}" style="max-width:100%;height:auto;border-radius:10px;"/>`;
+    return;
+  }
+
+  if (isOffice) {
+    const isPublicHttps = window.location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    if (isPublicHttps) {
+      const absUrl = new URL(viewUrl, window.location.origin).href;
+      const officeSrc = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(absUrl)}`;
+      stage.innerHTML = `<iframe src="${escapeHtml(officeSrc)}" title="${escapeHtml(title)}" style="width:100%;height:100%;min-height:62vh;border:0;border-radius:10px;"></iframe>`;
+    } else {
+      stage.innerHTML = `
+        <div style="text-align:center;padding:2.5rem 1.5rem;max-width:46ch;">
+          <p style="color:var(--primary);font-family:var(--font-display);font-size:1.5rem;">PowerPoint / Word Document</p>
+          <p style="color:var(--muted);margin-top:0.65rem;font-size:0.92rem;">
+            Inline Office slide preview works on your public HTTPS site; on localhost, click <strong>Download</strong> above to open in PowerPoint or Word.
+          </p>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  // Render PDF inline onto <canvas> via PDF.js so mobile & desktop browsers NEVER auto-download
+  stage.innerHTML = `<p style="color:var(--muted);padding:2rem;">Loading PDF preview...</p>`;
+  try {
+    const pdfjsLib = await getPdfJsLib();
+    const loadingTask = pdfjsLib.getDocument({ url: viewUrl });
+    const pdf = await loadingTask.promise;
+
+    if (!modal.classList.contains('open')) return;
+    stage.innerHTML = `<div style="font-family:var(--font-mono);font-size:0.76rem;color:var(--muted);align-self:flex-start;">${pdf.numPages} page${pdf.numPages === 1 ? '' : 's'}</div>`;
+
+    const containerWidth = Math.max(280, stage.clientWidth - 28);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      if (!modal.classList.contains('open')) return;
+      const page = await pdf.getPage(pageNum);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const scale = containerWidth / baseViewport.width;
+      const viewport = page.getViewport({ scale });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+      canvas.style.borderRadius = '8px';
+      canvas.style.boxShadow = 'var(--shadow-card)';
+      stage.appendChild(canvas);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+    }
+  } catch {
+    // Fallback only if PDF.js CDN is unreachable: render <object> or show safe open/download prompt
+    stage.innerHTML = `
+      <object data="${escapeHtml(viewUrl)}" type="application/pdf" style="width:100%;height:100%;min-height:62vh;border-radius:10px;">
+        <div style="text-align:center;padding:2rem;">
+          <p style="color:var(--muted);margin-bottom:1rem;">PDF preview is unavailable on this browser.</p>
+          <a href="${escapeHtml(downloadUrl || viewUrl)}" class="btn btn-primary btn-sm" download>Download PDF</a>
+        </div>
+      </object>
+    `;
   }
 }
 

@@ -110,22 +110,30 @@ def resolve_safe_upload_path(web_path: str) -> Path | None:
 
 def build_file_response(web_path: str, db: Session, download: bool = False):
     """Serve file from disk if present, otherwise stream seamlessly from StoredFile in Neon DB."""
-    disposition = "attachment" if download else "inline"
     resolved = resolve_safe_upload_path(web_path)
     if resolved:
+        headers = (
+            {"Content-Disposition": f'attachment; filename="{resolved.name}"'}
+            if download
+            else {"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"}
+        )
         return FileResponse(
             path=resolved,
-            filename=resolved.name,
             media_type=guess_content_type(resolved.name),
-            headers={"Content-Disposition": f'{disposition}; filename="{resolved.name}"'},
+            headers=headers,
         )
 
     stored = db.query(StoredFile).filter(StoredFile.web_path == web_path).first()
     if stored:
+        headers = (
+            {"Content-Disposition": f'attachment; filename="{stored.filename}"'}
+            if download
+            else {"Content-Disposition": "inline", "X-Content-Type-Options": "nosniff"}
+        )
         return Response(
             content=stored.data,
             media_type=stored.content_type or guess_content_type(stored.filename),
-            headers={"Content-Disposition": f'{disposition}; filename="{stored.filename}"'},
+            headers=headers,
         )
 
     return None

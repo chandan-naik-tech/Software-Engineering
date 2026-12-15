@@ -56,7 +56,7 @@ async function loadResources() {
               ${
                 isLink
                   ? `<a href="${escapeHtml(viewUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open External Link</a>`
-                  : `<button type="button" class="btn btn-primary btn-sm view-res-btn" data-id="${r.id}" data-title="${escapeHtml(r.title)}">View</button>
+                  : `<button type="button" class="btn btn-primary btn-sm view-res-btn" data-id="${r.id}" data-path="${escapeHtml(r.file_path)}" data-title="${escapeHtml(r.title)}">View</button>
                      <a href="${escapeHtml(dlUrl)}" class="btn btn-sm" download>Download</a>`
               }
               <button type="button" class="btn btn-ghost btn-sm bookmark-res-btn" data-id="${r.id}" data-title="${escapeHtml(r.title)}">Save</button>
@@ -72,6 +72,7 @@ async function loadResources() {
         openDocumentViewer(btn.dataset.title, `/api/resources/${id}/file`, `/api/resources/${id}/file?download=true`, {
           item_type: 'resource',
           item_id: id,
+          filePath: btn.dataset.path,
           title: btn.dataset.title,
           url: `/pages/resources.html`,
         });
